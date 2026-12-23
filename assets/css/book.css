@@ -1,0 +1,438 @@
+/*
+  Cartea deschisă pe tot ecranul: hârtie îngălbenită, copertă de pânză vișinie, semne de carte deasupra paginilor.
+  Mărimile (--pw, --ph, --fs, --padx, --pady, --top, --cv, --cvs) le pune assets/js/book.js după ecran;
+  grosimea teancurilor de pagini (--stackL, --stackR) și semnele de carte (--mw, --mfs) la fel.
+*/
+:root {
+  --paper: #f2e4c1;
+  --paper-2: #eadab2;
+  --ink: #2b2219;
+  --muted: #8a7458;
+  --accent: #6b1f2e;
+  --rule: #cdb58a;
+  --wine: #6b1f2e;
+  --wine-2: #8a2e40;
+  --rose: #ead6d6;
+  --rose-2: #dcbcbe;
+  --head-font: 'Cormorant Garamond', Georgia, serif;
+  --body-font: 'EB Garamond', Georgia, serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  overflow: hidden;
+  font-family: var(--body-font);
+  color: #5a2330;
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgb(255 255 255 / .55), rgb(255 255 255 / 0) 70%),
+    repeating-linear-gradient(0deg, rgb(107 31 46 / .02) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgb(107 31 46 / .02) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #f1ebe3, #e4dbcf);
+}
+html:not(.is-ready) :is(.book, #controls) { opacity: 0; }
+
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 16px; z-index: 100; background: #fff; color: #000; padding: 8px 12px; }
+
+/* ---------- scena ---------- */
+
+.desk { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: var(--top, 58px); }
+.stage { position: relative; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.book {
+  --syL: calc(var(--stackL, 0px) * .5 + 1px);
+  --syR: calc(var(--stackR, 0px) * .5 + 1px);
+  position: relative;
+  perspective: 2600px;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  filter: drop-shadow(0 22px 26px rgb(70 35 25 / .28)) drop-shadow(0 3px 3px rgb(70 35 25 / .25));
+}
+.slot { position: absolute; top: 0; height: 100%; width: var(--pw); z-index: 2; }
+.slot-l { left: 0; }
+.slot-r { right: 0; }
+.is-single .slot-l { display: none; }
+.measure { position: absolute; left: -99999px; top: 0; visibility: hidden; pointer-events: none; }
+
+/* ---------- coperta și cotorul, în spatele paginilor ---------- */
+
+/* pânză vișinie: țesătura (fire orizontale și verticale), firul și petele de vechime */
+.binding {
+  --cloth:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='h' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 1.1' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .8 0 0 0 0 .82 0 0 0 .42 -.17'/%3E%3C/filter%3E%3Cfilter id='v' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1 .05' numOctaves='2' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 0 0 0 0 0 .03 0 0 0 .7 -.26'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23h)'/%3E%3Crect width='240' height='240' filter='url(%23v)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .02 0 0 0 0 .04 0 0 0 .4 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 0 0 0 0 0 .02 0 0 0 1.1 -.55'/%3E%3C/filter%3E%3Crect width='700' height='700' filter='url(%23n)'/%3E%3C/svg%3E");
+  position: absolute;
+  inset: calc(-1 * var(--cv, 14px)) calc(-1 * var(--cvs, 24px));
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* umbra pe care blocul de pagini o lasă pe copertă */
+.binding::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  left: calc(var(--cvs) - var(--stackL, 0px));
+  right: calc(var(--cvs) - var(--stackR, 0px));
+  top: calc(var(--cv) + 2px);
+  bottom: calc(var(--cv) - max(var(--syL), var(--syR)));
+  box-shadow: 0 1px 1.5px rgb(30 2 10 / .5), 0 3px 9px -1px rgb(30 2 10 / .45);
+}
+
+/* carton îmbrăcat în pânză: lumina din stânga sus, colțurile roase și grosimea cartonului pe muchia de jos */
+.board {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle 26px at 0 0, rgb(235 170 175 / .24), rgb(235 170 175 / 0)),
+    radial-gradient(circle 26px at 100% 0, rgb(235 170 175 / .2), rgb(235 170 175 / 0)),
+    radial-gradient(circle 26px at 0 100%, rgb(235 170 175 / .2), rgb(235 170 175 / 0)),
+    radial-gradient(circle 26px at 100% 100%, rgb(235 170 175 / .18), rgb(235 170 175 / 0)),
+    var(--cloth),
+    linear-gradient(160deg, rgb(255 225 228 / .1), rgb(255 225 228 / 0) 35%, transparent 60%, rgb(10 0 4 / .22)),
+    linear-gradient(90deg, #5c1828, #6c2030 9%, #702433 40%, #5a1826 49.5%, #5a1826 50.5%, #6e2232 60%, #6a1f2f 91%, #551523);
+  background-size: auto, auto, auto, auto, 240px 240px, 200px 200px, 700px 700px, auto, auto;
+  box-shadow:
+    inset 0 0 0 1px rgb(240 175 182 / .16),
+    inset 0 1px 1px rgb(255 215 220 / .22),
+    inset 0 0 3px 1px rgb(200 120 130 / .12),
+    inset 0 0 16px rgb(25 0 6 / .32),
+    0 1px 0 #4a1220, 0 2px 0 #3d0e1a, 0 3px 0 #300a14,
+    0 4px 3px rgb(30 5 10 / .3);
+}
+.is-single .board { border-radius: 2px 5px 5px 2px; }
+
+/* cotorul: îngropat între cele două coperți, cu șănțulețele balamalelor și capitalbandul la cap și la coadă */
+.spine {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 30px;
+  margin-left: -15px;
+  background:
+    linear-gradient(90deg, transparent 2px, rgb(20 0 6 / .45) 2px 3px, rgb(255 200 205 / .1) 3px 4px, transparent 4px calc(100% - 4px), rgb(255 200 205 / .1) calc(100% - 4px) calc(100% - 3px), rgb(20 0 6 / .45) calc(100% - 3px) calc(100% - 2px), transparent calc(100% - 2px)),
+    var(--cloth),
+    linear-gradient(90deg, #5e1929, #4e1424 22%, #380c18 50%, #4e1424 78%, #5e1929);
+  background-size: auto, 240px 240px, 200px 200px, 700px 700px, auto;
+  box-shadow: inset 0 5px 6px -4px rgb(0 0 0 / .6), inset 0 -5px 6px -4px rgb(0 0 0 / .6);
+}
+.spine::before, .spine::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 18px;
+  margin-left: -9px;
+  height: 5px;
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .4), rgb(255 255 255 / 0) 45%, rgb(0 0 0 / .35)),
+    repeating-linear-gradient(90deg, #efdcc0 0 1.5px, #8e3042 1.5px 3px);
+  box-shadow: 0 1px 1.5px rgb(0 0 0 / .5);
+}
+.spine::before { top: calc(var(--cv) - 4px); }
+.spine::after { bottom: calc(var(--cv) - 6px); }
+.is-single .spine {
+  left: 0;
+  width: 26px;
+  margin-left: -6px;
+  border-radius: 7px 0 0 7px;
+  background: var(--cloth), linear-gradient(90deg, #2a0811, #5a1828 28%, #7a2a3a 52%, #5a1828 78%, #3a0d18);
+  background-size: 240px 240px, 200px 200px, 700px 700px, auto;
+  box-shadow: inset 0 0 0 1px rgb(240 175 182 / .12), 0 1px 0 #3d0e1a, 0 3px 0 #300a14;
+  &::before, &::after { display: none; }
+}
+
+/* ---------- teancul de pagini ----------
+   Foile de dedesubt ies spre exterior (--stackL/R) și în jos (--syL/R). Muchia laterală și cea de jos se îmbină pe
+   diagonala colțului: cea de deasupra e tăiată pe diagonală, cea de dedesubt acoperă colțul întreg, deci nu rămâne
+   nicio fantă. Muchiile sunt mai deschise lângă pagina de sus și mai umbrite spre fund. */
+
+.slot:not(:empty)::before, .slot:not(:empty)::after { content: ''; position: absolute; z-index: -1; pointer-events: none; }
+
+/* muchiile laterale */
+.slot-r:not(:empty)::after, .slot-l:not(:empty)::before {
+  --to: to right;
+  background:
+    linear-gradient(var(--to), rgb(80 50 15 / .45), rgb(80 50 15 / 0) 1.5px),
+    repeating-linear-gradient(var(--to), rgb(110 75 30 / 0) 0 1px, rgb(110 75 30 / .26) 1px 1.6px, rgb(110 75 30 / 0) 1.6px 2.4px, rgb(110 75 30 / .14) 2.4px 3px),
+    linear-gradient(var(--to), #efe1bc, #e0cb98 50%, #c8ad73);
+}
+/* muchiile de jos */
+.slot-r:not(:empty)::before, .slot-l:not(:empty)::after {
+  --gut: to right;
+  background:
+    linear-gradient(180deg, rgb(80 50 15 / .45), rgb(80 50 15 / 0) 1.5px),
+    linear-gradient(var(--gut), rgb(70 40 15 / .3), rgb(70 40 15 / 0) 9%),
+    repeating-linear-gradient(180deg, rgb(110 75 30 / 0) 0 1px, rgb(110 75 30 / .24) 1px 1.6px, rgb(110 75 30 / 0) 1.6px 2.6px),
+    linear-gradient(180deg, #eadab0, #d6bf88 55%, #c5a96e);
+}
+/* dreapta: ::before = muchia de jos (dedesubt), ::after = muchia laterală (deasupra, tăiată) */
+.slot-r:not(:empty)::before {
+  left: 0; top: 100%; width: calc(100% + var(--stackR, 0px)); height: var(--syR);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 2px);
+}
+.slot-r:not(:empty)::after {
+  left: 100%; top: 0; width: var(--stackR, 0px); height: calc(100% + var(--syR));
+  clip-path: polygon(0 0, 100% var(--syR), 100% 100%, 0 calc(100% - var(--syR)));
+}
+/* stânga: ::before = muchia laterală (dedesubt), ::after = muchia de jos (deasupra, tăiată) */
+.slot-l:not(:empty)::before {
+  --to: to left;
+  right: 100%; top: 0; width: var(--stackL, 0px); height: calc(100% + var(--syL));
+  clip-path: polygon(0 var(--syL), 100% 0, 100% 100%, 0 100%);
+}
+.slot-l:not(:empty)::after {
+  --gut: to left;
+  right: 0; top: 100%; width: calc(100% + var(--stackL, 0px)); height: var(--syL);
+  clip-path: polygon(var(--stackL, 0px) 0, 100% 0, 100% 2px, 0 100%);
+}
+
+/* ---------- foaia care se întoarce ---------- */
+
+.leaf { position: absolute; top: 0; left: var(--pw); width: var(--pw); height: 100%; transform-style: preserve-3d; transform-origin: left center; z-index: 5; }
+.is-single .leaf { left: 0; }
+.face { position: absolute; inset: 0; backface-visibility: hidden; overflow: hidden; }
+.face-back { transform: rotateY(180deg); }
+.face-paper { background: var(--paper); }
+.shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 3; }
+.face-front .shade { background: linear-gradient(to right, rgb(0 0 0 / .55), rgb(0 0 0 / .08) 40%, rgb(255 255 255 / .05)); }
+.face-back .shade { background: linear-gradient(to left, rgb(0 0 0 / .55), rgb(0 0 0 / .08) 40%, rgb(255 255 255 / .05)); }
+.cast { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 4; }
+.cast-r { background: linear-gradient(to right, rgb(0 0 0 / .38), rgb(0 0 0 / 0) 45%); }
+.cast-l { background: linear-gradient(to left, rgb(0 0 0 / .38), rgb(0 0 0 / 0) 45%); }
+
+/* colțul pe care se apasă pentru a întoarce */
+.turn {
+  position: absolute; bottom: 0; width: 56px; height: 56px; border: 0; padding: 0; background: transparent; cursor: pointer; z-index: 7;
+  &::before { content: ''; position: absolute; bottom: 0; width: 0; height: 0; transition: width .2s ease, height .2s ease; }
+  &:hover::before, &:focus-visible::before { width: 34px; height: 34px; }
+}
+.turn-next { right: 0; }
+.turn-next::before { right: 0; background: linear-gradient(135deg, transparent 50%, var(--paper-2) 50%); box-shadow: -2px -2px 5px rgb(0 0 0 / .15); }
+.turn-prev { left: 0; }
+.turn-prev::before { left: 0; background: linear-gradient(225deg, transparent 50%, var(--paper-2) 50%); box-shadow: 2px -2px 5px rgb(0 0 0 / .15); }
+.book.at-start .turn-prev, .book.at-end .turn-next { display: none; }
+
+/* ---------- pagina ---------- */
+
+/* hârtia: îngălbenită, cu pete de vechime și margini mai închise */
+.pg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--pady) var(--padx) calc(var(--pady) * .7);
+  font-size: var(--fs);
+  line-height: 1.45;
+  color: var(--ink);
+  overflow: hidden;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .15 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .15 0 0 0 1 -.45'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 85% 75% at 50% 45%, rgb(255 248 225 / .55), rgb(255 248 225 / 0) 60%),
+    radial-gradient(ellipse at 50% 50%, rgb(160 110 40 / 0) 58%, rgb(160 110 40 / .2) 100%),
+    var(--paper);
+  background-size: 160px 160px, 100% 100%, 100% 100%, 100% 100%, auto;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, repeat;
+}
+.pg.is-right { box-shadow: inset 18px 0 22px -16px rgb(60 30 30 / .35); background-size: 160px 160px, 130% 115%, 100% 100%, 100% 100%, auto; background-position: 0 0, 100% 100%, 0 0, 0 0, 0 0; }
+.pg.is-left { box-shadow: inset -18px 0 22px -16px rgb(60 30 30 / .35); }
+.pg.is-single { box-shadow: inset 14px 0 18px -14px rgb(60 40 10 / .3); }
+/* umbra dinspre cotor */
+.pg.is-left::after, .pg.is-right::after { content: ''; position: absolute; top: 0; bottom: 0; width: 13%; pointer-events: none; }
+.pg.is-left::after { right: 0; background: linear-gradient(to left, rgb(95 60 20 / .34), rgb(95 60 20 / .12) 30%, rgb(95 60 20 / 0)); }
+.pg.is-right::after { left: 0; background: linear-gradient(to right, rgb(95 60 20 / .34), rgb(95 60 20 / .12) 30%, rgb(95 60 20 / 0)); }
+
+.pg-head { flex: 0 0 auto; height: 2.2em; font-size: .72em; letter-spacing: .16em; text-transform: uppercase; color: #9a8264; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 1em; }
+.pg-body { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; }
+.pg-flow { display: flow-root; }
+.pg-foot { flex: 0 0 auto; height: .6em; }
+.pg-blank { align-items: center; justify-content: center; }
+.pg-blank .orn { color: var(--rule); font-size: 1.6em; }
+
+.pg p { margin: 0; text-align: justify; hyphens: auto; text-indent: 1.4em; }
+.pg p:is(.first, .cont, .detail, .soon, .fin, .order, .intro, .cform-status) { text-indent: 0; }
+.pg p.intro { font-style: italic; color: var(--muted); margin-bottom: .6em; text-align: center; }
+.pg a { color: var(--accent); }
+.pg :is(strong, b) { font-weight: 600; }
+
+.dropcap::first-letter { float: left; font-family: var(--head-font); font-size: 3.6em; line-height: .82; padding: .06em .08em 0 0; color: var(--accent); }
+.orn { text-align: center; color: var(--accent); font-size: 1.15em; line-height: 1; margin: .5em 0 .9em; letter-spacing: .3em; }
+.orn.small { font-size: .9em; margin: .7em 0; color: var(--rule); }
+.orn.sep { margin: 1.1em 0 .9em; color: var(--rule); }
+
+/* titlurile de capitol, de interviu și de eveniment */
+.pg :is(.art-kicker, .ev-kind, .bk-meta) { margin: 0; font-size: .7em; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); text-align: center; text-indent: 0; }
+.pg :is(.ch-sub, .art-sub, .ev-place) { font-style: italic; color: var(--muted); text-align: center; }
+.pg :is(.art-sub, .ev-place) { text-indent: 0; }
+
+.ch-head { text-align: center; margin-bottom: .6em; padding-top: .2em; }
+.ch-title { margin: .25em 0 .2em; font-family: var(--head-font); font-weight: 500; font-size: 2.15em; line-height: 1.05; color: var(--ink); }
+.pg .ch-sub { margin: .3em 0 0; }
+
+.art-head { text-align: center; margin-bottom: .4em; }
+.art-title { margin: .2em 0 .15em; font-family: var(--head-font); font-weight: 500; font-size: 1.75em; line-height: 1.1; }
+.pg .art-sub { margin: .2em 0 0; font-size: .92em; }
+
+.ev-head { text-align: center; margin-bottom: .6em; }
+.ev-title { margin: .15em 0 .1em; font-family: var(--head-font); font-weight: 500; font-size: 1.45em; line-height: 1.1; }
+.pg .ev-place { margin: 0; font-size: .9em; }
+
+.pg p.soon { font-style: italic; color: var(--muted); text-align: center; margin: 1.2em 0; }
+.pg p.fin { text-align: center; color: var(--rule); font-size: 1.3em; margin-top: .4em; }
+
+/* Acasă */
+.pg p.dropcap + p.detail { margin-top: .8em; }
+.pg p.detail { margin-bottom: .35em; text-align: left; padding-left: 1em; text-indent: -1em; }
+.pg p.detail strong { font-style: italic; color: var(--accent); font-weight: 600; }
+
+/* paginile cu o singură imagine: portretul, citatul, Acasă, O șoaptă */
+.pg-frontis, .pg-motto { padding: var(--pady) calc(var(--pady) * 1.2); }
+:is(.pg-frontis, .pg-motto) :is(.pg-body, .pg-flow) { height: 100%; }
+.frontis, .motto { margin: 0; height: 100%; display: flex; align-items: center; justify-content: center; }
+.frontis img {
+  display: block; height: 100%; width: auto; max-width: 100%; aspect-ratio: 803 / 834; object-fit: cover; object-position: 50% 30%;
+  padding: calc(var(--fs) * .6); border: 1px solid var(--rule); background: rgb(255 255 255 / .4);
+}
+.frontis-soapta img { aspect-ratio: 803 / 1070; }
+.is-narrow .frontis img { width: 100%; height: auto; max-height: 100%; }
+.frontis-whole img, .is-narrow .frontis-whole img { width: auto; height: auto; max-width: 100%; max-height: 100%; aspect-ratio: auto; object-fit: contain; }
+.motto img { display: block; width: 92%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; filter: brightness(1.08) contrast(1.12); }
+
+/* cuprinsul unui capitol, pe pagină */
+.pg .toc {
+  display: block; text-decoration: none; color: var(--ink); padding: .22em 0 .22em .9em; line-height: 1.25; border-left: 2px solid var(--rule); margin: .15em 0;
+  &:is(:hover, :focus-visible) { border-left-color: var(--accent); }
+  &:is(:hover, :focus-visible) .toc-t { color: var(--accent); }
+}
+.toc-t small { display: block; font-size: .78em; color: var(--muted); font-style: italic; }
+
+/* fotografiile evenimentelor */
+.ph-row { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; margin-bottom: .5em; }
+.ph-row.n1 { grid-template-columns: 1fr; }
+.ph { display: block; padding: .3em; border: 1px solid var(--rule); background: rgb(255 255 255 / .45); cursor: zoom-in; }
+.ph:is(:hover, :focus-visible) { border-color: var(--accent); }
+.ph img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.ph-row.n1 .ph img { aspect-ratio: 16 / 10; max-height: calc(var(--ph) * .36); }
+
+/* cărți */
+.bk { display: grid; grid-template-columns: 4.2em 1fr; gap: .9em; align-items: start; padding: .55em 0; border-bottom: 1px solid rgb(0 0 0 / .08); }
+.bk img, .bk-ph { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; box-shadow: 0 3px 8px rgb(0 0 0 / .22); }
+.bk-ph { background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--head-font); font-size: .7em; line-height: 1.1; padding: .3em; }
+.pg .bk .bk-meta { text-align: left; font-size: .62em; }
+.bk-title { margin: .1em 0 .15em; font-family: var(--head-font); font-weight: 500; font-size: 1.25em; line-height: 1.1; }
+.pg p.bk-text { font-size: .88em; text-align: left; line-height: 1.35; text-indent: 0; }
+
+/* contact */
+.pg p.order { text-align: center; margin-top: 1em; }
+.btn { display: inline-block; font: inherit; font-size: .9em; padding: .5em 1.1em; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: #fff; text-decoration: none; cursor: pointer; }
+.btn:hover { filter: brightness(1.1); }
+.cform {
+  display: flex; flex-direction: column; gap: .55em; margin-top: .4em;
+  & label { display: flex; flex-direction: column; gap: .15em; font-size: .85em; color: var(--muted); }
+  & :is(input, textarea) { font: inherit; font-size: 1.05em; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--rule); padding: .25em .1em; border-radius: 0; resize: none; }
+  & :is(input, textarea):focus { outline: none; border-bottom-color: var(--accent); background: rgb(255 255 255 / .35); }
+}
+.pg p.cform-status { text-align: center; min-height: 0; }
+.cform-status.is-ok { color: var(--accent); font-weight: 600; margin: .3em 0; }
+
+/* ---------- semnele de carte ----------
+   Ies deasupra paginilor; cele trecute stau pe stânga, cele care urmează pe dreapta. */
+
+.marks { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 0; }
+.is-single :is(.marks, .mark-fly) { display: none; }
+.mark {
+  position: absolute; top: calc(8px - var(--top)); height: calc(var(--top) + 30px); width: var(--mw, 120px);
+  border: 0; padding: 0; cursor: pointer; border-radius: 8px 8px 0 0; color: var(--wine);
+  background: linear-gradient(180deg, #f6e9e8, var(--rose) 70%);
+  box-shadow: inset 0 0 0 1px var(--rose-2), 0 -2px 8px rgb(107 31 46 / .12);
+  .is-ready & { transition: left .7s cubic-bezier(.65, 0, .35, 1), width .4s ease, transform .2s ease, background .3s; }
+  &::before { content: ''; position: absolute; left: 6px; right: 6px; top: 5px; height: 1px; background: rgb(107 31 46 / .18); }
+  &:is(:hover, :focus-visible, .open) { transform: translateY(-4px); }
+  &:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+  &:hover { background: linear-gradient(180deg, #f9eeee, #e4c9ca 70%); }
+  &.is-current { background: linear-gradient(180deg, var(--wine-2), var(--wine) 60%); color: #fbeeee; box-shadow: 0 -3px 10px rgb(107 31 46 / .3); transform: translateY(-4px); }
+  &.is-current::before { background: rgb(255 230 230 / .3); }
+}
+.mark-t {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(var(--top) - 8px - var(--cv)); padding: 5px 4px 0;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  text-align: center; font: 600 var(--mfs, 17px)/1.08 var(--body-font); letter-spacing: .01em; hyphens: manual;
+  .has-sub > &::after { content: '▾'; margin-left: 4px; font-size: .6em; opacity: .7; }
+}
+
+/* lista de subcapitole a unui semn */
+.mark-fly {
+  position: absolute; top: 10px; z-index: 20; max-height: calc(var(--ph) * .75); overflow: auto;
+  background: var(--paper); color: var(--ink); border-radius: 4px; padding: 12px 8px 10px; box-shadow: 0 18px 40px rgb(0 0 0 / .45); border: 1px solid var(--rule);
+  & ul { list-style: none; margin: 0; padding: 0; }
+  & a { display: block; padding: 7px 12px; color: var(--ink); text-decoration: none; border-radius: 3px; font-size: 15.5px; line-height: 1.25; }
+  & a:is(:hover, :focus-visible, .is-here) { background: var(--paper-2); color: var(--accent); }
+  & small { display: block; color: var(--muted); font-style: italic; font-size: .85em; }
+  & .fly-main { font-family: var(--head-font); font-size: 20px; font-weight: 600; color: var(--accent); border-bottom: 1px solid var(--rule); border-radius: 0; margin-bottom: 6px; }
+}
+
+/* ---------- cuprinsul ca sertar, doar pe ecran îngust ---------- */
+
+#cuprins-btn, #cuprins { display: none; }
+.is-narrow #cuprins-btn {
+  display: inline-flex; position: fixed; top: 8px; right: 10px; z-index: 30; align-items: center; gap: 8px; height: 36px; padding: 0 14px;
+  border: 0; border-radius: 999px; background: var(--wine); color: #fbeeee; box-shadow: 0 6px 16px rgb(107 31 46 / .25); font: 600 14px var(--body-font); letter-spacing: .08em;
+}
+.is-narrow #cuprins {
+  display: block; position: fixed; top: 0; right: 0; bottom: 0; width: min(360px, 88vw); z-index: 40; overflow: auto; padding: 22px 16px;
+  background: var(--paper); color: var(--ink); box-shadow: -20px 0 40px rgb(0 0 0 / .4); transform: translateX(105%);
+}
+.is-ready.is-narrow #cuprins { transition: transform .3s ease; }
+.nav-open #cuprins { transform: none; }
+
+#cuprins {
+  & a { color: var(--ink); text-decoration: none; }
+  & small { display: block; font-size: .82em; opacity: .7; font-style: italic; }
+  & .cup-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--rule); padding: 0 6px 10px; margin-bottom: 8px; }
+  & .cup-cover { font-size: 14px; color: var(--muted); }
+}
+.cup-kicker { margin: 0; font: 600 24px var(--head-font); color: var(--accent); }
+.cup-list, .cup-sub { list-style: none; margin: 0; padding: 0; }
+.cup-row { display: flex; align-items: center; }
+.cup-link { flex: 1; display: block; padding: 10px 6px; font-size: 18px; }
+.cup-item.is-current > .cup-row { background: var(--rose); border-radius: 4px; }
+.cup-item.is-current > .cup-row .cup-link { color: var(--wine); font-weight: 600; }
+.cup-tog { flex: 0 0 auto; width: 34px; height: 34px; border: 0; background: transparent; color: inherit; cursor: pointer; border-radius: 8px; }
+.cup-tog svg { width: 14px; height: 14px; transition: transform .2s; }
+.cup-item.open .cup-tog svg { transform: rotate(180deg); }
+.cup-sub a { display: block; padding: 7px 6px 7px 20px; font-size: 15px; border-left: 2px solid var(--rule); margin-left: 8px; }
+.cup-sub a.is-here { color: var(--accent); border-left-color: var(--wine); }
+
+/* ---------- comenzile de sub carte ---------- */
+
+#controls {
+  display: flex; align-items: center; justify-content: center; gap: 14px; height: 52px; margin-top: calc(var(--cv, 14px) + 4px);
+  font-family: var(--body-font); color: var(--wine);
+  & button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid currentColor; background: transparent; color: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+  & button:disabled { opacity: .3; cursor: default; }
+}
+.c-label { min-width: 220px; max-width: 60vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; font-size: 15px; letter-spacing: .06em; }
+
+/* ---------- fotografia mărită ---------- */
+
+.lb {
+  width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0;
+  padding: 24px; background: rgb(10 8 6 / .88); color: #fff;
+  &[open] { display: flex; align-items: center; justify-content: center; gap: 12px; }
+  &::backdrop { background: transparent; }
+  & figure { margin: 0; max-width: min(1100px, 86vw); text-align: center; color: #eee3cf; font-family: var(--body-font); }
+  & img { max-width: 100%; max-height: 80vh; display: block; margin: 0 auto 10px; box-shadow: 0 20px 50px rgb(0 0 0 / .5); }
+  & button { background: rgb(255 255 255 / .1); color: #fff; border: 0; width: 48px; height: 48px; border-radius: 50%; font-size: 28px; cursor: pointer; flex: 0 0 auto; }
+  & button[hidden] { visibility: hidden; display: block; }
+  & .lb-x { position: absolute; top: 16px; right: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
