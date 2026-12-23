@@ -12,14 +12,25 @@ Every page has a **Design** button in the bottom-left corner that switches to th
 | `glas/` | Design B · Glas (typographic, navy + red) |
 | `clasic/` | Design C · Clasic (green) |
 | `modern/` | Design D · Modern (burgundy) |
+| `editie-legata/` | Design E · Carte: the site as an open book filling the screen (burgundy covers and spine around the pages), 3D page turn, chapters as bookmarks above the pages |
+| `assets/carte.js`, `assets/carte.css` | Book engine for E: builds the pages, splits text to fit the screen, page-turn animation, menu |
+| `assets/carte-data.js` | Content for E (interviews, events with the intact photos, books), generated from `candela/` |
 | `imagini/` | Gallery photos taken from the live site (re-encoded to WebP, max 1200 px) |
 | `media/` | Book covers and author portrait |
 | `assets/switcher.js` | The design switcher (remove before going live) |
 | `assets/site.js`, `assets/site.css` | Shared behaviour and layout for the 4 new designs |
 | `<design>/theme.css` | Colours and fonts for each design |
 
-Each new design has: `index.html` (home), `evenimente.html` (launches + symposia, with photo viewer and filter),
+Designs A–D each have: `index.html` (home), `evenimente.html` (launches + symposia, with photo viewer and filter),
 `interviuri.html` (list), `interviuri/<slug>.html` (16 reader pages), `contact.html`.
+
+E is one page (`index.html`). It opens on pages 1–2: the portrait (`media/portret-prima-pagina.jpg`) and the quote
+(`media/citat-coperta.png`), then Acasă, Interviuri, Lansări, Simpozioane, O șoaptă (photo `media/soapta-foto.jpg` on a
+left page, message `media/soapta-mesaj-rama.png` on the right, framed like the opening quote), Cărți, Contact. Pages have no numbers.
+The chapters are bookmarks above the book: a chapter already passed sits over the left page, the ones still ahead over
+the right page, and a bookmark slides across when you turn past its first page. The current chapter is gold.
+Deep links use the hash, e.g. `editie-legata/index.html#interviu/3-la-un-taifas-livresc` or `#lansari/4`.
+Arrow keys turn pages. The pages fill the window and the text is re-paginated when its size changes. Below 900 px wide it shows one page and a „Cuprins” menu instead of bookmarks.
 
 ## Differences from the live site (replica only)
 

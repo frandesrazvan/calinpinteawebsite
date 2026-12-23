@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ro" data-design="editie-legata" data-page="home" data-root="../">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Călin Pintea · Scriitor și autor</title>
+  <meta name="description" content="Siteul oficial al scriitorului Călin Pintea: cărți, interviuri, lansări de carte, simpozioane și conferințe.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/carte.css">
+  <style>
+    /* E · Ediție legată — cartea deschisă pe tot ecranul, temă deschisă cu accente vișinii,
+       semne de carte deasupra paginilor */
+    :root {
+      --paper: #f2e4c1; --paper-2: #eadab2; --ink: #2b2219; --muted: #8a7458; --accent: #6b1f2e; --rule: #cdb58a;
+      --wine: #6b1f2e; --wine-2: #8a2e40; --rose: #ead6d6; --rose-2: #dcbcbe;
+      --edge-1: #efe0b8; --edge-2: #c9ad78;
+    }
+    body {
+      color: #5a2330;
+      background:
+        radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%),
+        repeating-linear-gradient(0deg, rgba(107,31,46,.02) 0 1px, rgba(0,0,0,0) 1px 4px),
+        repeating-linear-gradient(90deg, rgba(107,31,46,.02) 0 1px, rgba(0,0,0,0) 1px 4px),
+        linear-gradient(180deg, #f1ebe3, #e4dbcf);
+    }
+    .book { filter: drop-shadow(0 22px 26px rgba(70,35,25,.28)) drop-shadow(0 3px 3px rgba(70,35,25,.25)); }
+
+    /* hârtia: îngălbenită, cu pete de vechime și margini mai închise */
+    .pg { background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .15 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .15 0 0 0 1 -.45'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23n)'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse 85% 75% at 50% 45%, rgba(255,248,225,.55), rgba(255,248,225,0) 60%),
+        radial-gradient(ellipse at 50% 50%, rgba(160,110,40,0) 58%, rgba(160,110,40,.2) 100%),
+        var(--paper); }
+    .pg { background-size: 160px 160px, 100% 100%, 100% 100%, 100% 100%, auto; background-repeat: repeat, no-repeat, no-repeat, no-repeat, repeat; }
+    .pg.is-right { background-size: 160px 160px, 130% 115%, 100% 100%, 100% 100%, auto; background-position: 0 0, 100% 100%, 0 0, 0 0, 0 0; }
+    .pg.is-left::after { width: 13%; background: linear-gradient(to left, rgba(95,60,20,.34), rgba(95,60,20,.12) 30%, rgba(95,60,20,0)); }
+    .pg.is-right::after { width: 13%; background: linear-gradient(to right, rgba(95,60,20,.34), rgba(95,60,20,.12) 30%, rgba(95,60,20,0)); }
+    .pg-head { color: #9a8264; }
+
+    /* teancul de pagini: muchiile foilor, mai deschise lângă pagina de sus și mai umbrite spre fund
+       (geometria e în carte.css) */
+    .slot-r:not(:empty)::after, .slot-l:not(:empty)::before { --to: to right;
+      background:
+        linear-gradient(var(--to), rgba(80,50,15,.45), rgba(80,50,15,0) 1.5px),
+        repeating-linear-gradient(var(--to), rgba(110,75,30,0) 0 1px, rgba(110,75,30,.26) 1px 1.6px, rgba(110,75,30,0) 1.6px 2.4px, rgba(110,75,30,.14) 2.4px 3px),
+        linear-gradient(var(--to), #efe1bc, #e0cb98 50%, #c8ad73); }
+    .slot-l:not(:empty)::before { --to: to left; }
+    .slot-r:not(:empty)::before, .slot-l:not(:empty)::after {
+      background:
+        linear-gradient(180deg, rgba(80,50,15,.45), rgba(80,50,15,0) 1.5px),
+        linear-gradient(var(--gut), rgba(70,40,15,.3), rgba(70,40,15,0) 9%),
+        repeating-linear-gradient(180deg, rgba(110,75,30,0) 0 1px, rgba(110,75,30,.24) 1px 1.6px, rgba(110,75,30,0) 1.6px 2.6px),
+        linear-gradient(180deg, #eadab0, #d6bf88 55%, #c5a96e); }
+    .slot-r:not(:empty)::before { --gut: to right; }
+    .slot-l:not(:empty)::after { --gut: to left; }
+
+    /* umbra pe care blocul de pagini o lasă pe copertă */
+    .binding::after { content: ''; position: absolute; pointer-events: none;
+      left: calc(var(--cvs) - var(--stackL, 0px)); right: calc(var(--cvs) - var(--stackR, 0px));
+      top: calc(var(--cv) + 2px); bottom: calc(var(--cv) - max(var(--syL), var(--syR)));
+      box-shadow: 0 1px 1.5px rgba(30,2,10,.5), 0 3px 9px -1px rgba(30,2,10,.45); }
+
+    /* coperta: carton îmbrăcat în pânză vișinie. Țesătura (fire orizontale și verticale), lumina din stânga sus,
+       marginea și colțurile roase, și grosimea cartonului care se vede pe muchia de jos */
+    .binding { --cloth:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='h' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 1.1' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .8 0 0 0 0 .82 0 0 0 .42 -.17'/%3E%3C/filter%3E%3Cfilter id='v' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1 .05' numOctaves='2' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 0 0 0 0 0 .03 0 0 0 .7 -.26'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23h)'/%3E%3Crect width='240' height='240' filter='url(%23v)'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .02 0 0 0 0 .04 0 0 0 .4 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 0 0 0 0 0 .02 0 0 0 1.1 -.55'/%3E%3C/filter%3E%3Crect width='700' height='700' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    .board { border-radius: 4px;
+      background:
+        radial-gradient(circle 26px at 0 0, rgba(235,170,175,.24), rgba(235,170,175,0)),
+        radial-gradient(circle 26px at 100% 0, rgba(235,170,175,.2), rgba(235,170,175,0)),
+        radial-gradient(circle 26px at 0 100%, rgba(235,170,175,.2), rgba(235,170,175,0)),
+        radial-gradient(circle 26px at 100% 100%, rgba(235,170,175,.18), rgba(235,170,175,0)),
+        var(--cloth),
+        linear-gradient(160deg, rgba(255,225,228,.10), rgba(255,225,228,0) 35%, rgba(0,0,0,0) 60%, rgba(10,0,4,.22)),
+        linear-gradient(90deg, #5c1828, #6c2030 9%, #702433 40%, #5a1826 49.5%, #5a1826 50.5%, #6e2232 60%, #6a1f2f 91%, #551523);
+      background-size: auto, auto, auto, auto, 240px 240px, 200px 200px, 700px 700px, auto, auto;
+      box-shadow:
+        inset 0 0 0 1px rgba(240,175,182,.16),
+        inset 0 1px 1px rgba(255,215,220,.22),
+        inset 0 0 3px 1px rgba(200,120,130,.12),
+        inset 0 0 16px rgba(25,0,6,.32),
+        0 1px 0 #4a1220, 0 2px 0 #3d0e1a, 0 3px 0 #300a14,
+        0 4px 3px rgba(30,5,10,.3); }
+    .is-single .board { border-radius: 2px 5px 5px 2px; }
+
+    /* cotorul: îngropat între cele două coperți, cu șănțulețele balamalelor și capitalbandul care iese la cap și la coadă */
+    .spine { top: 0; bottom: 0; width: 30px; margin-left: -15px; border-radius: 0;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,0) 2px, rgba(20,0,6,.45) 2px 3px, rgba(255,200,205,.1) 3px 4px, rgba(0,0,0,0) 4px calc(100% - 4px), rgba(255,200,205,.1) calc(100% - 4px) calc(100% - 3px), rgba(20,0,6,.45) calc(100% - 3px) calc(100% - 2px), rgba(0,0,0,0) calc(100% - 2px)),
+        var(--cloth),
+        linear-gradient(90deg, #5e1929, #4e1424 22%, #380c18 50%, #4e1424 78%, #5e1929);
+      background-size: auto, 240px 240px, 200px 200px, 700px 700px, auto;
+      box-shadow: inset 0 5px 6px -4px rgba(0,0,0,.6), inset 0 -5px 6px -4px rgba(0,0,0,.6); }
+    .spine::before, .spine::after { content: ''; position: absolute; left: 50%; width: 18px; margin-left: -9px; height: 5px; border-radius: 3px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,0) 45%, rgba(0,0,0,.35)),
+        repeating-linear-gradient(90deg, #efdcc0 0 1.5px, #8e3042 1.5px 3px);
+      box-shadow: 0 1px 1.5px rgba(0,0,0,.5); }
+    .spine::before { top: calc(var(--cv) - 4px); }
+    .spine::after { bottom: calc(var(--cv) - 6px); }
+    .is-single .spine { top: 0; bottom: 0; width: 26px; margin-left: -6px; border-radius: 7px 0 0 7px;
+      background: var(--cloth), linear-gradient(90deg, #2a0811, #5a1828 28%, #7a2a3a 52%, #5a1828 78%, #3a0d18);
+      background-size: 240px 240px, 200px 200px, 700px 700px, auto;
+      box-shadow: inset 0 0 0 1px rgba(240,175,182,.12), 0 1px 0 #3d0e1a, 0 3px 0 #300a14; }
+    .is-single .spine::before, .is-single .spine::after { display: none; }
+
+    /* semne de carte: ies deasupra paginilor; cele trecute stau pe stânga, cele care urmează pe dreapta */
+    .marks { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 0; }
+    .is-single .marks, .is-single .mark-fly { display: none; }
+    .mark { position: absolute; top: calc(8px - var(--top)); height: calc(var(--top) + 30px); width: var(--mw, 120px);
+      border: 0; padding: 0; cursor: pointer; border-radius: 8px 8px 0 0; color: var(--wine);
+      background: linear-gradient(180deg, #f6e9e8, var(--rose) 70%);
+      box-shadow: inset 0 0 0 1px var(--rose-2), 0 -2px 8px rgba(107,31,46,.12); }
+    .is-ready .mark { transition: left .7s cubic-bezier(.65,0,.35,1), width .4s ease, transform .2s ease, background .3s; }
+    .mark::before { content: ''; position: absolute; left: 6px; right: 6px; top: 5px; height: 1px; background: rgba(107,31,46,.18); }
+    .mark-t { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--top) - 8px - var(--cv)); padding: 5px 4px 0; display: flex; align-items: center; justify-content: center;
+      text-align: center; font: 600 var(--mfs, 17px)/1.08 var(--body-font); letter-spacing: .01em; overflow: hidden; hyphens: manual; }
+    .mark.has-sub .mark-t::after { content: '▾'; margin-left: 4px; font-size: .6em; opacity: .7; }
+    .mark:hover, .mark:focus-visible, .mark.open { transform: translateY(-4px); }
+    .mark:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+    .mark:hover { background: linear-gradient(180deg, #f9eeee, #e4c9ca 70%); }
+    .mark.is-current { background: linear-gradient(180deg, var(--wine-2), var(--wine) 60%); color: #fbeeee; box-shadow: 0 -3px 10px rgba(107,31,46,.3); transform: translateY(-4px); }
+    .mark.is-current::before { background: rgba(255,230,230,.3); }
+
+    .mark-fly { position: absolute; top: 10px; z-index: 20; max-height: calc(var(--ph) * .75); overflow: auto;
+      background: var(--paper); color: var(--ink); border-radius: 4px; padding: 12px 8px 10px; box-shadow: 0 18px 40px rgba(0,0,0,.45); border: 1px solid var(--rule); }
+    .mark-fly ul { list-style: none; margin: 0; padding: 0; }
+    .mark-fly a { display: block; padding: 7px 12px; color: var(--ink); text-decoration: none; border-radius: 3px; font-size: 15.5px; line-height: 1.25; }
+    .mark-fly a:hover, .mark-fly a:focus-visible, .mark-fly a.is-here { background: var(--paper-2); color: var(--accent); }
+    .mark-fly small { display: block; color: var(--muted); font-style: italic; font-size: .85em; }
+    .fly-main { font-family: var(--head-font); font-size: 20px !important; font-weight: 600; color: var(--accent) !important; border-bottom: 1px solid var(--rule); border-radius: 0 !important; margin-bottom: 6px; }
+
+    /* cuprinsul ca sertar, doar pe ecran îngust */
+    #cuprins-btn, #cuprins { display: none; }
+    .is-narrow #cuprins-btn { display: inline-flex; position: fixed; top: 8px; right: 10px; z-index: 30; align-items: center; gap: 8px; height: 36px; padding: 0 14px;
+      border: 0; border-radius: 999px; background: var(--wine); color: #fbeeee; box-shadow: 0 6px 16px rgba(107,31,46,.25); font: 600 14px var(--body-font); letter-spacing: .08em; }
+    .is-narrow #cuprins { display: block; position: fixed; top: 0; right: 0; bottom: 0; width: min(360px, 88vw); z-index: 40; overflow: auto; padding: 22px 16px;
+      background: var(--paper); color: var(--ink); box-shadow: -20px 0 40px rgba(0,0,0,.4); transform: translateX(105%); }
+    .is-ready.is-narrow #cuprins { transition: transform .3s ease; }
+    .nav-open #cuprins { transform: none !important; }
+    #cuprins .cup-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--rule); padding: 0 6px 10px; margin-bottom: 8px; }
+    .cup-kicker { margin: 0; font: 600 24px var(--head-font); color: var(--accent); }
+    #cuprins a { color: var(--ink); text-decoration: none; }
+    .cup-cover { font-size: 14px; color: var(--muted) !important; }
+    .cup-link { display: block; padding: 10px 6px; font-size: 18px; }
+    .cup-item.is-current > .cup-row { background: var(--rose); border-radius: 4px; }
+    .cup-item.is-current > .cup-row .cup-link { color: var(--wine); }
+    .cup-item.is-current > .cup-row .cup-link { font-weight: 600; }
+    .cup-sub a { display: block; padding: 7px 6px 7px 20px; font-size: 15px; border-left: 2px solid var(--rule); margin-left: 8px; }
+    .cup-sub a.is-here { color: var(--accent); border-left-color: var(--wine); }
+
+    #controls { color: var(--wine); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#cuprins">Sari la cuprins</a>
+  <div class="desk">
+    <main class="stage" id="stage" aria-label="Cartea Călin Pintea"></main>
+    <div id="controls"></div>
+  </div>
+  <button id="cuprins-btn" type="button" aria-expanded="false" aria-controls="cuprins">☰ Cuprins</button>
+  <nav id="cuprins" aria-label="Cuprins"></nav>
+
+  <script src="../assets/carte-data.js"></script>
+  <script src="../assets/carte.js"></script>
+  <script>Carte.init();</script>
+  <script src="../assets/switcher.js" defer></script>
+</body>
+</html>

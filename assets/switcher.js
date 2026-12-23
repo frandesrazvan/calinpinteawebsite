@@ -1,7 +1,7 @@
 /*
   Comutator de design — calinpintea.ro (variante de prezentare)
   Fiecare pagină declară pe <html>:
-    data-design = original | candela | glas | clasic | modern
+    data-design = original | candela | glas | clasic | modern | editie-legata
     data-page   = home | interviuri | interviu:<slug> | lansari | simpozioane | evenimente | contact
     data-root   = calea relativă până la rădăcina site-ului ("" sau "../" sau "../../")
   Butonul duce la pagina echivalentă din designul ales.
@@ -12,8 +12,11 @@
     { id: 'candela', name: 'A · Candelă', note: 'întunecat, auriu, spiritual', sw: ['#121318', '#C9A75E', '#EDE6D6'] },
     { id: 'glas', name: 'B · Glas', note: 'vocea autorului, tipografic', sw: ['#F7F7F4', '#1E2B45', '#A8241A'] },
     { id: 'clasic', name: 'C · Clasic', note: 'site de autor clasic, verde', sw: ['#FFFFFF', '#1F4A36', '#EEF3EF'] },
-    { id: 'modern', name: 'D · Modern', note: 'site de autor modern, vișiniu', sw: ['#FFFFFF', '#6B1F2E', '#F7F1F1'] }
+    { id: 'modern', name: 'D · Modern', note: 'site de autor modern, vișiniu', sw: ['#FFFFFF', '#6B1F2E', '#F7F1F1'] },
+    { id: 'editie-legata', name: 'E · Carte', note: 'carte deschisă, deschis și vișiniu', sw: ['#F1EBE3', '#FCF8F1', '#6B1F2E'], book: true }
   ];
+  var BOOK = {};
+  DESIGNS.forEach(function (d) { if (d.book) BOOK[d.id] = true; });
 
   var html = document.documentElement;
   var current = html.getAttribute('data-design') || 'original';
@@ -31,6 +34,10 @@
   function pathFor(design, p) {
     var pre = design === 'original' ? '' : design + '/';
     var m = p.match(/^interviu:(.+)$/);
+    if (BOOK[design]) {
+      var a = m ? 'interviu/' + m[1] : p === 'evenimente' ? 'lansari' : p === 'home' ? '' : p;
+      return pre + 'index.html' + (a ? '#' + a : '');
+    }
     if (p === 'home') return pre + 'index.html';
     if (p === 'interviuri') return pre + 'interviuri.html';
     if (m) return pre + 'interviuri/' + m[1] + '.html';
@@ -121,7 +128,13 @@
       '<span><span class="lbl">Design: </span>' + cur.name + '</span>' +
       '<svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 6.5L5 3l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
+    function refresh() {
+      var k = pageKey();
+      var links = panel.querySelectorAll('a');
+      DESIGNS.forEach(function (d, i) { links[i].href = root + pathFor(d.id, k); });
+    }
     function setOpen(v) {
+      if (v) refresh();
       wrap.classList.toggle('open', v);
       btn.setAttribute('aria-expanded', v ? 'true' : 'false');
     }
